@@ -174,6 +174,7 @@ public class Soulbound extends CustomEnchant implements TriggerOnDeathEnchantmen
     }
 
     private final NamespacedKey soulboundItems = new NamespacedKey(EnchantsSquared.getPlugin(), "soulbound_persisted_items");
+    private final NamespacedKey oldSoulboundItems = new NamespacedKey("enchantssquared", "soulbound_persisted_items");
 
     @Override
     public void onPlayerDeath(PlayerDeathEvent e, int level) {
@@ -207,6 +208,7 @@ public class Soulbound extends CustomEnchant implements TriggerOnDeathEnchantmen
 
     @Override
     public void onPlayerRespawn(PlayerRespawnEvent e, int level) {
+        
         String encodedItemString = e.getPlayer().getPersistentDataContainer().get(soulboundItems, PersistentDataType.STRING);
         if (encodedItemString != null){
             String[] itemHashes = encodedItemString.split("<<<item>>>");

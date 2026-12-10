@@ -48,6 +48,7 @@ public class CustomEnchantManager {
 
     private final BiMap<Integer, CustomEnchant> allEnchants;
     private static final NamespacedKey enchantmentsKey = new NamespacedKey(EnchantsSquared.getPlugin(), "es_enchantments");
+    private static final NamespacedKey oldEnchantmentsKey = new NamespacedKey("enchantssquared", "es_enchantments");
 
     private final int maxEnchants;
     private final int maxEnchantsFromTable;
@@ -68,6 +69,18 @@ public class CustomEnchantManager {
         this.isUsingRomanNumerals = config.getBoolean("level_as_roman");
 
         registerEnchants();
+    }
+
+    private ItemStack updateItemPDC(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        if(meta.getPersistentDataContainer().has(oldEnchantmentsKey, PersistentDataType.STRING)) {
+            meta.getPersistentDataContainer().set(enchantmentsKey, PersistentDataType.STRING,
+                meta.getPersistentDataContainer().get(oldEnchantmentsKey, PersistentDataType.STRING)
+            );
+            meta.getPersistentDataContainer().remove(oldEnchantmentsKey);
+        }
+        item.setItemMeta(meta);
+        return item;
     }
 
     /**
@@ -165,10 +178,11 @@ public class CustomEnchantManager {
 
     public void setItemEnchants(ItemStack item, Map<CustomEnchant, Integer> enchantments){
         if (ItemUtils.isAirOrNull(item)) return;
+        item = updateItemPDC(item);
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return;
         if (enchantments.isEmpty()){
-            if (meta.getPersistentDataContainer().has(enchantmentsKey, PersistentDataType.STRING)){
+            if (item.getItemMeta().getPersistentDataContainer().has(enchantmentsKey, PersistentDataType.STRING)){
                 meta.getPersistentDataContainer().remove(enchantmentsKey);
                 item.setItemMeta(meta);
                 meta = item.getItemMeta();
@@ -239,10 +253,9 @@ public class CustomEnchantManager {
         Map<CustomEnchant, Integer> totalEnchants = new HashMap<>();
         if (ItemUtils.isAirOrNull(item)) return totalEnchants;
         if (item.getItemMeta() == null) return totalEnchants;
-
-        PersistentDataContainer container = item.getItemMeta().getPersistentDataContainer();
-        if (container.has(enchantmentsKey, PersistentDataType.STRING)){
-            String enchantmentsString = container.get(enchantmentsKey, PersistentDataType.STRING);
+        item = updateItemPDC(item);
+        if (item.getItemMeta().getPersistentDataContainer().has(enchantmentsKey, PersistentDataType.STRING)){
+            String enchantmentsString = item.getItemMeta().getPersistentDataContainer().get(enchantmentsKey, PersistentDataType.STRING);
             assert enchantmentsString != null;
             String[] enchantments = enchantmentsString.split(";");
             for (String enchantment : enchantments){
@@ -289,9 +302,8 @@ public class CustomEnchantManager {
                 !itemsEnchants.containsKey(associatedEnchant)) return false;
 
         itemsEnchants.remove(associatedEnchant);
-        if(associatedEnchant instanceof TriggerOnApplicationEnchantment en) en.onRemove(item);
-
         setItemEnchants(item, itemsEnchants);
+        if(associatedEnchant instanceof TriggerOnApplicationEnchantment en) en.onRemove(item);
         return true;
     }
 
@@ -504,9 +516,10 @@ public class CustomEnchantManager {
 
     public boolean doesItemHaveEnchants(ItemStack item){
         if (ItemUtils.isAirOrNull(item)) return false;
+        item = updateItemPDC(item);
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return false;
-        return meta.getPersistentDataContainer().has(enchantmentsKey, PersistentDataType.STRING);
+        return item.getItemMeta().getPersistentDataContainer().has(enchantmentsKey, PersistentDataType.STRING);
     }
 
     public void reload(){

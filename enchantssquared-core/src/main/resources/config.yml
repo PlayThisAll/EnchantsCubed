@@ -95,7 +95,7 @@ enchantment_configuration:
     enchant_name: '&7Excavation %lv_roman%' # The lore applied on items, which is also used for determining item enchants
     max_level: 1 # Maximum level for this enchantment, players will be able to reach this level through the anvil
     max_level_table: 1 # Maximum level attainable through the enchantment table
-    enabled: true # If disabled, enchant will not be registered at all.
+    enabled: false # If disabled, enchant will not be registered at all.
     weight: 1 # The rarity of the item in weight, lower values mean less common
     book_only: false # If true, enchant will only appear on books
     sneak_disable: true # If true, players will be able to sneak to disable the excavation effect
@@ -294,6 +294,7 @@ enchantment_configuration:
     max_level: 2
     max_level_table: 2
     knockback_reduction_lv: 0.2 # Knockback reduced per level
+    active_slot: LEGS
     trade_enabled: true
     trade_cost_base_lower: 12
     trade_cost_base_upper: 24
@@ -398,6 +399,7 @@ enchantment_configuration:
     percentile_increase: false
     health_base: 1 # Extra half-hearts added to the wearer's max health at level 1
     health_lv: 1 # Additional half-hearts added to the wearer's max health per level
+    active_slot: ARMOR
     trade_enabled: true
     trade_cost_base_lower: 8
     trade_cost_base_upper: 16
@@ -421,6 +423,7 @@ enchantment_configuration:
     max_level_table: 3
     armor_base: 2
     armor_lv: 2 # Extra armor added to the item per level
+    active_slot: CHEST
     trade_enabled: true
     trade_cost_base_lower: 16
     trade_cost_base_upper: 32
@@ -496,6 +499,7 @@ enchantment_configuration:
     max_level_table: 2
     speed_base: 0.2 # Base % movement speed buff at level 1
     speed_lv: 0.1 # % movement speed buff per level above 1
+    active_slot: FEET
     trade_enabled: true
     trade_cost_base_lower: 16
     trade_cost_base_upper: 32
@@ -556,6 +560,7 @@ enchantment_configuration:
     percentile_increase: false
     luck_base: 1 # Base luck granted at level 1
     luck_lv: 1 # Additional luck granted per level
+    active_slot: CHEST
     trade_enabled: true
     trade_cost_base_lower: 16
     trade_cost_base_upper: 32
@@ -577,6 +582,7 @@ enchantment_configuration:
     scale_base: -0.25 # Base scale granted at level 1
     scale_lv: -0.25 # Additional scale granted per level
     affects_reach: true # If true, the scale modifications also affect entity and block range
+    active_slot: CHEST
     trade_enabled: true
     trade_cost_base_lower: 16
     trade_cost_base_upper: 32
@@ -601,6 +607,7 @@ enchantment_configuration:
     scale_base: 0.25 # Base scale granted at level 1
     scale_lv: 0.25 # Additional scale granted per level
     affects_reach: true # If true, the scale modifications also affect entity and block range
+    active_slot: CHEST
     trade_enabled: true
     trade_cost_base_lower: 16
     trade_cost_base_upper: 32
@@ -623,6 +630,7 @@ enchantment_configuration:
     max_level_table: 1
     step_height_base: 0.5 # Base step height granted at level 1
     step_height_lv: 0 # Additional step height granted per level
+    active_slot: LEGS
     trade_enabled: true
     trade_cost_base_lower: 16
     trade_cost_base_upper: 32
@@ -643,6 +651,7 @@ enchantment_configuration:
     max_level_table: 3
     block_reach_base: 2 # Base block reach granted at level 1
     block_reach_lv: 2 # Additional block reach granted per level
+    active_slot: CHEST
     trade_enabled: true
     trade_cost_base_lower: 16
     trade_cost_base_upper: 32
@@ -663,6 +672,7 @@ enchantment_configuration:
     max_level_table: 4
     damage_base: 0.75 # Base strength of jump boost buff (an amplifier of 0 means the effect is applied at level I, 1 is II, etc.)
     damage_lv: 0.75 # Additional strength of jump buff per level
+    active_slot: HAND
     trade_enabled: true
     trade_cost_base_lower: 8
     trade_cost_base_upper: 12
@@ -732,6 +742,7 @@ enchantment_configuration:
     max_level_table: 2
     amplifier: 0 # Base strength of haste buff (an amplifier of 0 means the effect is applied at level I, 1 is II, etc.)
     amplifier_lv: 1 # Additional strength of haste buff per level
+    active_slot: HAND
     duration: 100 # Duration of haste buff granted per movement packet (20 = 1 second)
     trade_enabled: true
     trade_cost_base_lower: 16
@@ -759,7 +770,7 @@ enchantment_configuration:
     # damage_base and damage_lv with such numbers to get the amounts you want
     damage_base: 3
     damage_lv: 3
-    activeSlot: HAND
+    active_slot: HAND
     trade_enabled: true
     trade_cost_base_lower: 16
     trade_cost_base_upper: 32
@@ -1455,6 +1466,7 @@ enchantment_configuration:
     max_level_table: 2
     slow_base: 0.1 # Base movement speed slow at level 1
     slow_lv: 0.1 # Additional movement speed slow per level
+    active_slot: ANY
     fatigue: false # Determines whether or not this curse should also apply mining fatigue
     amplifier_fatigue: 0 # base strength of mining fatigue debuff (an amplifier of 0 means the effect is applied at level I, 1 is II, etc.)
     amplifier_lv_fatigue: 1 # additional strength of mining fatigue per level

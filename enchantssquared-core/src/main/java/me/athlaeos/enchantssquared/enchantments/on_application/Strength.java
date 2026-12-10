@@ -1,26 +1,26 @@
 package me.athlaeos.enchantssquared.enchantments.on_application;
 
+import me.athlaeos.enchantssquared.AttributeEnchantment;
 import me.athlaeos.enchantssquared.config.ConfigManager;
 import me.athlaeos.enchantssquared.domain.MaterialClassType;
 import me.athlaeos.enchantssquared.enchantments.CustomEnchant;
 import me.athlaeos.enchantssquared.enchantments.LevelService;
 import me.athlaeos.enchantssquared.enchantments.LevelsFromAllEquipment;
 import me.athlaeos.enchantssquared.managers.CustomEnchantManager;
+import me.athlaeos.enchantssquared.utility.EntityUtils;
 import me.athlaeos.enchantssquared.utility.ItemUtils;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemStack;
-
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.UUID;
 
-public class Strength extends CustomEnchant implements TriggerOnApplicationEnchantment {
+public class Strength extends CustomEnchant implements TriggerOnApplicationEnchantment, AttributeEnchantment {
     private final YamlConfiguration config;
     private final Collection<String> incompatibleVanillaEnchantments;
     private final Collection<String> incompatibleCustomEnchantments;
@@ -43,7 +43,7 @@ public class Strength extends CustomEnchant implements TriggerOnApplicationEncha
         this.damageBase = config.getDouble("enchantment_configuration.strength.damage_base");
         this.damageLv = config.getDouble("enchantment_configuration.strength.damage_lv");
         this.percentileIncrease = config.getBoolean("enchantment_configuration.strength.percentile_increase");
-        this.slot = EquipmentSlotGroup.getByName(config.getString("enchantment_configuration.strength.activeSlot"));
+        this.slot = EquipmentSlotGroup.getByName(config.getString("enchantment_configuration.strength.active_slot"));
 
         this.icon = ItemUtils.getIconFromConfig(config, "enchantment_configuration.strength.icon", createIcon(Material.BLAZE_POWDER));
     }
@@ -177,9 +177,9 @@ public class Strength extends CustomEnchant implements TriggerOnApplicationEncha
 
     public static final UUID STRENGTH_UUID = UUID.fromString("50795496-8f0e-4318-9f77-3e11b7e342c5");
 
-    public void onLoad(Player p) {
-        //to do later, might- MIGHT involve reading the player- if I do it here and not log in. or it might be an interval.
-    }
+    public void cleanAttribute(LivingEntity e) {
+        EntityUtils.entityRemoveUniqueAttribute(e, "es_strength", Attribute.ATTACK_DAMAGE);
+    };
 
     public void onRemove(ItemStack i) {
         ItemUtils.itemRemoveUniqueAttribute(i, "es_strength", Attribute.ATTACK_DAMAGE);

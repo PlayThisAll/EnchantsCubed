@@ -101,6 +101,9 @@ help_description: "Shows a summary of all commands for EnchantsSquared"
 # Description message within the "/es help" command of the reload command
 reload_description: "Reloads all configs into the game"
 
+# Description message within the "/es help" command of the reloadItems command
+reload_items_description: "Reload target's items to apply application enchants, defaults to the user"
+
 # Confirmation message when removing a line of lore/enchant with the "/es remove"
 remove_enchant_successful: "&aLore removed!"
 # Failure message when removing a line of lore/enchant off an item that has no lore

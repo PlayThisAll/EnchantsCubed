@@ -54,7 +54,7 @@ public class NMS_v1_21_R3 implements NMS {
         NamespacedKey key = new NamespacedKey(EnchantsSquared.getPlugin(), identifier);
         ItemAttributeModifiers.Builder modifiers = ItemAttributeModifiers.itemAttributes();
         for(ItemAttributeModifiers.Entry modifier : i.getData(DataComponentTypes.ATTRIBUTE_MODIFIERS).modifiers()) {
-            if(modifier.modifier().getName() == identifier) continue;
+            if(modifier.modifier().getName().equals(identifier)) continue;
             modifiers.addModifier(modifier.attribute(), modifier.modifier());
         }
         modifiers.addModifier(type, new AttributeModifier(key, amount, operation, slot));
@@ -80,7 +80,7 @@ public class NMS_v1_21_R3 implements NMS {
     public void itemRemoveUniqueAttribute(ItemStack i, String identifier, Attribute type) {
         ItemAttributeModifiers.Builder modifiers = ItemAttributeModifiers.itemAttributes();
         for(ItemAttributeModifiers.Entry modifier : i.getData(DataComponentTypes.ATTRIBUTE_MODIFIERS).modifiers()) {
-            if(modifier.modifier().getName() == identifier) continue;
+            if(modifier.modifier().getName().equals(identifier)) continue;
             modifiers.addModifier(modifier.attribute(), modifier.modifier());
         }
         i.setData(DataComponentTypes.ATTRIBUTE_MODIFIERS, modifiers);

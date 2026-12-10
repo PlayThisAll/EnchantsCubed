@@ -30,6 +30,7 @@ public class CommandManager implements TabExecutor {
 		commands.put("list", new GetEnchantListCommand());
 		commands.put("menu", new GetEnchantMenuCommand());
 		commands.put("give", new GetEnchantedItemCommand());
+		commands.put("reloadItems", new ReloadApplyEnchants());
 
 	    ((HelpCommand) commands.get("help")).giveCommandMap(commands);
 

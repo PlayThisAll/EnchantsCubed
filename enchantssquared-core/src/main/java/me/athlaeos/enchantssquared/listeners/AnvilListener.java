@@ -78,9 +78,11 @@ public class AnvilListener implements Listener {
                             enchantments.remove(en);
                             continue;
                         }
-                        if(en instanceof TriggerOnApplicationEnchantment enchant) enchant.onApply(r);
                     }
                     CustomEnchantManager.getInstance().setItemEnchants(r, enchantments);
+                    for (CustomEnchant en : enchantments.keySet()) {
+                        if(en instanceof TriggerOnApplicationEnchantment enchant) enchant.onApply(r);
+                    }
                 }
                 e.setResult(r);
                 break;

@@ -187,14 +187,14 @@ public class GetEnchantListCommand implements Command {
 
 	@Override
 	public String getFailureMessage() {
-		return "&4/es list";
+		return "&4/ec list";
 	}
 
 	@Override
 	public String[] getHelpEntry() {
 		return new String[]{
 				ChatUtils.chat("&8&m                                             "),
-				ChatUtils.chat("&d/es list <page/enchant/search term>"),
+				ChatUtils.chat("&d/ec list <page/enchant/search term>"),
 				ChatUtils.chat("&7" + list_description),
 				ChatUtils.chat("&7> &des.list")
 		};

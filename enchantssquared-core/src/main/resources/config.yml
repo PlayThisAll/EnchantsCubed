@@ -61,11 +61,11 @@ custom_enchant_dungeon_rolls: 3 # Max amount of times it will roll for enchants,
 # The enchantment name will be the name as written down in the config. Example: Curse of burdening will be es.enchant.curse_burden
 permission_required: false
 
-# Include rarity(weight) in /es list enchant descriptions
+# Include rarity(weight) in /ec list enchant descriptions
 eslist_include_weight: true
-# Include max level in /es list enchant descriptions
+# Include max level in /ec list enchant descriptions
 eslist_include_max_level: true
-# Include compatible items in /es list enchant descriptions
+# Include compatible items in /ec list enchant descriptions
 eslist_include_compatible_items: true
 
 # To save on performance, a player's equipment and enchantments are cached every x amount of time.

@@ -1579,23 +1579,20 @@ enchantment_configuration:
 
   void_touch:
     description: '&8>Applies "Void Touched" status effect that, over &e3&8-&e4&8-&e5&8 seconds, increases damage up to &e30&8-&e40&8-&e50%&8 for the user'
-    enchant_name: '&7Void Strike %lv_roman%'
-    enabled: false
+    enchant_name: '&7Void Touch %lv_roman%'
+    enabled: true
     weight: 15
     book_only: false
     max_level: 3
     max_level_table: 3
-    damage_base: 0.3
-    damage_lv: 0.1
     time_base: 60 #time in ticks
     time_lv: 20
-    ranged_damage_penalty: 0 #Perfectionist has the option, adding for parity and potential tweaking
     trade_enabled: true
     trade_cost_base_lower: 16
     trade_cost_base_upper: 32
     trade_cost_lv_lower: 16
     trade_cost_lv_upper: 32
-    icon: CRYING_OBSIDIAN
+    icon: OBSIDIAN
     is_treasure: true
     compatible_with:
       - SWORDS
@@ -1605,6 +1602,8 @@ enchantment_configuration:
       - TRIDENTS
       - MACES
       - SPEARS
+    incompatible_custom_enchantments:
+      - void_strike
 
   pain_cycle:
     description: '&8>Consumes &e5&8-&e10%&8 of your hp on each hit, after &e5&8 hits your next one will increase base damage based on health consumed with half efficiency'
@@ -1675,6 +1674,49 @@ enchantment_configuration:
     incompatible_vanilla_enchantments:
       - density
       - breach
+
+  void_strike:
+    description: '&8>Applies "Void Struck" status effect that, over &e1&8-&e2&8-&e3&8 seconds, increases damage up to &e40&8-&e70&8-&e100%&8 for the user. Is removed after the target takes damage.'
+    enchant_name: '&7Void Strike %lv_roman%'
+    enabled: true
+    weight: 15
+    book_only: false
+    max_level: 3
+    max_level_table: 3
+    time_base: 20 #time in ticks
+    time_lv: 20
+    ranged_damage_penalty: 0 #Perfectionist has the option, adding for parity and potential tweaking
+    trade_enabled: true
+    trade_cost_base_lower: 16
+    trade_cost_base_upper: 32
+    trade_cost_lv_lower: 16
+    trade_cost_lv_upper: 32
+    icon: CRYING_OBSIDIAN
+    is_treasure: true
+    compatible_with:
+      - SWORDS
+      - AXES
+      - BOWS
+      - CROSSBOWS
+      - TRIDENTS
+      - MACES
+      - SPEARS
+    incompatible_custom_enchantments:
+      - void_touch
+
+#all status effect based enchants will have their related status effects here.
+status_effect_configuration:
+  void_touched:
+    damage_base: 1.3
+    damage_lv: 0.1
+    ranged_damage_penalty: 0.5
+    time_scale: 0.8 # % of damage that scales with time passed, aproaching full value as status effect is about to run out.
+
+  void_struck:
+    damage_base: 1.4
+    damage_lv: 0.3
+    ranged_damage_penalty: 0.2
+    time_scale: 1 # % of damage that scales with time passed, aproaching full value as status effect is about to run out.
 
 # All usable compatible_with values, editing these values does not change anything
 compatible_with_values:

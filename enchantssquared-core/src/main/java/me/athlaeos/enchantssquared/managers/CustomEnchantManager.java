@@ -490,10 +490,11 @@ public class CustomEnchantManager {
         registerEnchant(new Piercer(61, "piercer"));
         registerEnchant(new SpeedMaster(62, "speed_master"));
         registerEnchant(new Cowardice(63, "cowardice"));
-        //registerEnchant(new VoidTouch(64, "void_touch"));
+        registerEnchant(new VoidTouch(64, "void_touch"));
         registerEnchant(new PainCycle(65, "pain_cycle"));
         registerEnchant(new Overclock(66, "overclock"));
         registerEnchant(new MaceAOE(67, "mace_aoe"));
+        registerEnchant(new VoidStrike(68, "void_strike"));
     }
 
 

@@ -10,9 +10,13 @@ import me.athlaeos.enchantssquared.enchantments.on_attacked.TriggerOnAttackedEnc
 import me.athlaeos.enchantssquared.enchantments.on_damaged.TriggerOnDamagedEnchantment;
 import me.athlaeos.enchantssquared.hooks.WorldGuardHook;
 import me.athlaeos.enchantssquared.managers.CustomEnchantManager;
+import me.athlaeos.enchantssquared.managers.CustomStatusManager;
 import me.athlaeos.enchantssquared.managers.EntityEquipmentCacheManager;
 import me.athlaeos.enchantssquared.utility.EntityUtils;
 import me.athlaeos.enchantssquared.utility.ItemUtils;
+import me.athlaeos.enchantssquared.statuses.on_attacked.TriggerOnAttackedStatus;
+import me.athlaeos.enchantssquared.statuses.on_damaged.TriggerOnDamagedStatus;
+import me.athlaeos.enchantssquared.statuses.CustomStatus;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -35,6 +39,9 @@ public class EntityDamageListener implements Listener {
                 for (CustomEnchant enchantment : CustomEnchantManager.getInstance().getEnchantmentsMatchingFilter(c -> c instanceof TriggerOnDamagedEnchantment)){
                     ((TriggerOnDamagedEnchantment) enchantment).onDamaged(e, enchantment.getLevelService(offHand, entity).getLevel(equipment));
                 }
+                for (CustomStatus status : CustomStatusManager.getInstance().getStatusesMatchingFilter(c -> c instanceof TriggerOnDamagedStatus)) {
+                    ((TriggerOnDamagedStatus) status).onDamaged(e);
+                };
             }
         }
     }
@@ -58,6 +65,9 @@ public class EntityDamageListener implements Listener {
                 for (CustomEnchant enchantment : CustomEnchantManager.getInstance().getEnchantmentsMatchingFilter(c -> c instanceof TriggerOnAttackedEnchantment)){
                     ((TriggerOnAttackedEnchantment) enchantment).onAttacked(e, enchantment.getLevelService(offHand, victim).getLevel(victimEquipment), attacker);
                 }
+                for (CustomStatus status : CustomStatusManager.getInstance().getStatusesMatchingFilter(c -> c instanceof TriggerOnAttackedStatus)) {
+                    ((TriggerOnAttackedStatus) status).onAttacked(e, attacker);
+                };
             }
             if (e.isCancelled()) return; // if the defensive enchantment for whatever reason cancelled the attack, the attack enchantments will not proceed.
 

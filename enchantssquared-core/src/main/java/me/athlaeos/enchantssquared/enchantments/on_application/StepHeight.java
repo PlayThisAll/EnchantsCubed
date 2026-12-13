@@ -1,4 +1,4 @@
-package me.athlaeos.enchantssquared.enchantments.regular_interval;
+package me.athlaeos.enchantssquared.enchantments.on_application;
 
 import me.athlaeos.enchantssquared.AttributeEnchantment;
 import me.athlaeos.enchantssquared.config.ConfigManager;
@@ -6,21 +6,22 @@ import me.athlaeos.enchantssquared.domain.MaterialClassType;
 import me.athlaeos.enchantssquared.enchantments.CustomEnchant;
 import me.athlaeos.enchantssquared.enchantments.LevelService;
 import me.athlaeos.enchantssquared.enchantments.LevelsFromAllEquipment;
+import me.athlaeos.enchantssquared.managers.CustomEnchantManager;
 import me.athlaeos.enchantssquared.utility.EntityUtils;
 import me.athlaeos.enchantssquared.utility.ItemUtils;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.UUID;
 
-public class BlockReach extends CustomEnchant implements TriggerOnRegularIntervalsEnchantment, AttributeEnchantment {
+public class StepHeight extends CustomEnchant implements TriggerOnApplicationEnchantment, AttributeEnchantment {
     private final YamlConfiguration config;
     private final Collection<String> incompatibleVanillaEnchantments;
     private final Collection<String> incompatibleCustomEnchantments;
@@ -33,17 +34,18 @@ public class BlockReach extends CustomEnchant implements TriggerOnRegularInterva
      * @param id   the identifying id of this custom enchant.
      * @param type the identifying type of this custom enchant.
      */
-    public BlockReach(int id, String type) {
+    public StepHeight(int id, String type) {
         super(id, type);
         this.config = ConfigManager.getInstance().getConfig("config.yml").get();
-        this.naturallyCompatibleWith = new HashSet<>(config.getStringList("enchantment_configuration.block_reach.compatible_with"));
-        this.incompatibleVanillaEnchantments = new HashSet<>(config.getStringList("enchantment_configuration.block_reach.incompatible_vanilla_enchantments"));
-        this.incompatibleCustomEnchantments = new HashSet<>(config.getStringList("enchantment_configuration.block_reach.incompatible_custom_enchantments"));
+        this.naturallyCompatibleWith = new HashSet<>(config.getStringList("enchantment_configuration.step_height.compatible_with"));
+        this.incompatibleVanillaEnchantments = new HashSet<>(config.getStringList("enchantment_configuration.step_height.incompatible_vanilla_enchantments"));
+        this.incompatibleCustomEnchantments = new HashSet<>(config.getStringList("enchantment_configuration.step_height.incompatible_custom_enchantments"));
 
-        this.blockReachBase = config.getDouble("enchantment_configuration.block_reach.block_reach_base");
-        this.blockReachLv = config.getDouble("enchantment_configuration.block_reach.block_reach_lv");
+        this.stepHeightBase = config.getDouble("enchantment_configuration.step_height.step_height_base");
+        this.stepHeightLv = config.getDouble("enchantment_configuration.step_height.step_height_lv");
+        this.slot = EquipmentSlotGroup.getByName(config.getString("enchantment_configuration.step_height.active_slot"));
 
-        this.icon = ItemUtils.getIconFromConfig(config, "enchantment_configuration.block_reach.icon", createIcon(Material.PISTON));
+        this.icon = ItemUtils.getIconFromConfig(config, "enchantment_configuration.step_height.icon", createIcon(Material.SADDLE));
     }
 
     private final LevelService levelService = new LevelsFromAllEquipment(this);
@@ -54,24 +56,24 @@ public class BlockReach extends CustomEnchant implements TriggerOnRegularInterva
 
     @Override
     public String getDisplayEnchantment() {
-        return config.getString("enchantment_configuration.block_reach.enchant_name", getType())
+        return config.getString("enchantment_configuration.step_height.enchant_name", getType())
                 .replace(" %lv_roman%", "")
                 .replace(" %lv_number%", "");
     }
 
     @Override
     public String getDescription() {
-        return config.getString("enchantment_configuration.block_reach.description");
+        return config.getString("enchantment_configuration.step_height.description");
     }
 
     @Override
     public boolean isEnabled() {
-        return config.getBoolean("enchantment_configuration.block_reach.enabled");
+        return config.getBoolean("enchantment_configuration.step_height.enabled");
     }
 
     @Override
     public String getRequiredPermission() {
-        return "es.enchant.block_reach";
+        return "es.enchant.step_height";
     }
 
     @Override
@@ -92,52 +94,52 @@ public class BlockReach extends CustomEnchant implements TriggerOnRegularInterva
 
     @Override
     public int getWeight() {
-        return config.getInt("enchantment_configuration.block_reach.weight");
+        return config.getInt("enchantment_configuration.step_height.weight");
     }
 
     @Override
     public int getMaxLevel() {
-        return config.getInt("enchantment_configuration.block_reach.max_level");
+        return config.getInt("enchantment_configuration.step_height.max_level");
     }
 
     @Override
     public int getMaxTableLevel() {
-        return config.getInt("enchantment_configuration.block_reach.max_level_table");
+        return config.getInt("enchantment_configuration.step_height.max_level_table");
     }
 
     @Override
     public boolean isTreasure() {
-        return config.getBoolean("enchantment_configuration.block_reach.is_treasure");
+        return config.getBoolean("enchantment_configuration.step_height.is_treasure");
     }
 
     @Override
     public boolean isBookOnly() {
-        return config.getBoolean("enchantment_configuration.block_reach.book_only");
+        return config.getBoolean("enchantment_configuration.step_height.book_only");
     }
 
     @Override
     public boolean isTradingEnabled() {
-        return config.getBoolean("enchantment_configuration.block_reach.trade_enabled");
+        return config.getBoolean("enchantment_configuration.step_height.trade_enabled");
     }
 
     @Override
     public int getTradingMinBasePrice() {
-        return config.getInt("enchantment_configuration.block_reach.trade_cost_base_lower");
+        return config.getInt("enchantment_configuration.step_height.trade_cost_base_lower");
     }
 
     @Override
     public int getTradingMaxBasePrice() {
-        return config.getInt("enchantment_configuration.block_reach.trade_cost_base_upper");
+        return config.getInt("enchantment_configuration.step_height.trade_cost_base_upper");
     }
 
     @Override
     public int getTradingMinLeveledPrice() {
-        return config.getInt("enchantment_configuration.block_reach.trade_cost_lv_lower");
+        return config.getInt("enchantment_configuration.step_height.trade_cost_lv_lower");
     }
 
     @Override
     public int getTradingMaxLeveledPrice() {
-        return config.getInt("enchantment_configuration.block_reach.trade_cost_base_upper");
+        return config.getInt("enchantment_configuration.step_height.trade_cost_base_upper");
     }
 
     private final ItemStack icon;
@@ -149,7 +151,7 @@ public class BlockReach extends CustomEnchant implements TriggerOnRegularInterva
 
     @Override
     public String getWorldGuardFlagName() {
-        return "es-deny-block-reach";
+        return null;
     }
 
     @Override
@@ -157,31 +159,27 @@ public class BlockReach extends CustomEnchant implements TriggerOnRegularInterva
         return naturallyCompatibleWith;
     }
 
-    private final double blockReachBase;
-    private final double blockReachLv;
+    private final double stepHeightBase;
+    private final double stepHeightLv;
+    private final EquipmentSlotGroup slot;
 
     @Override
-    public long getInterval() {
-        return 20;
+    public void onApply(ItemStack i) {
+        if(i.getType() == Material.ENCHANTED_BOOK) return;
+
+        int level = CustomEnchantManager.getInstance().getEnchantStrength(i, this.type);
+        double stepHeightBoost = stepHeightBase + ((level - 1) * stepHeightLv);
+        ItemUtils.itemAddUniqueAttribute(i, STEP_HEIGHT_UUID, "es_step_height", Attribute.STEP_HEIGHT, stepHeightBoost, AttributeModifier.Operation.ADD_NUMBER, slot);
     }
 
-    @Override
-    public void execute(Entity e, int level) {
-        if (!(e instanceof LivingEntity)) return;
-        if (shouldEnchantmentCancel(level, (LivingEntity) e, e.getLocation())) {
-            EntityUtils.entityRemoveUniqueAttribute((LivingEntity) e, "es_block_reach", Attribute.BLOCK_INTERACTION_RANGE);
-            return;
-        }
-
-        double stepHeightBoost = blockReachBase + ((level - 1) * blockReachLv);
-
-        EntityUtils.entityAddUniqueAttribute((LivingEntity) e, STEP_HEIGHT_UUID, "es_block_reach", Attribute.BLOCK_INTERACTION_RANGE, stepHeightBoost, AttributeModifier.Operation.ADD_NUMBER);
-    }
-
-    public static final UUID STEP_HEIGHT_UUID = UUID.fromString("c93dd786-f471-4930-8bf1-401dcc224514");
+    public static final UUID STEP_HEIGHT_UUID = UUID.fromString("a6bc900f-dee8-47ef-8363-4146f5735703");
 
     @Override
     public void cleanAttribute(LivingEntity e) {
-        EntityUtils.entityRemoveUniqueAttribute(e, "es_block_reach", Attribute.BLOCK_INTERACTION_RANGE);
+        EntityUtils.entityRemoveUniqueAttribute(e, "es_step_height", Attribute.STEP_HEIGHT);
+    }
+
+    public void onRemove(ItemStack i) {
+        ItemUtils.itemRemoveUniqueAttribute(i, "es_step_height", Attribute.STEP_HEIGHT);
     }
 }

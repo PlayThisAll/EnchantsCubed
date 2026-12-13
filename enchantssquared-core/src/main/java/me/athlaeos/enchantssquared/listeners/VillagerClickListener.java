@@ -59,11 +59,11 @@ public class VillagerClickListener implements Listener {
             List<MerchantRecipe> villagerTrades = new ArrayList<>();
             for (MerchantRecipe trade : villager.getRecipes()){
                 ItemStack tradeItem = trade.getResult();
-                tradeItem = updateItemPDC(tradeItem);
                 if (tradeItem.getItemMeta() == null) {
                     villagerTrades.add(trade);
                     continue;
                 }
+                tradeItem = updateItemPDC(tradeItem);
                 if (tradeItem.getItemMeta().getPersistentDataContainer().has(key, PersistentDataType.SHORT)){
                     villagerTrades.add(trade);
                     continue;

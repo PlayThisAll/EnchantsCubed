@@ -1,4 +1,4 @@
-package me.athlaeos.enchantssquared.enchantments.regular_interval;
+package me.athlaeos.enchantssquared.enchantments.on_application;
 
 import me.athlaeos.enchantssquared.AttributeEnchantment;
 import me.athlaeos.enchantssquared.config.ConfigManager;
@@ -6,21 +6,22 @@ import me.athlaeos.enchantssquared.domain.MaterialClassType;
 import me.athlaeos.enchantssquared.enchantments.CustomEnchant;
 import me.athlaeos.enchantssquared.enchantments.LevelService;
 import me.athlaeos.enchantssquared.enchantments.LevelsFromAllEquipment;
+import me.athlaeos.enchantssquared.managers.CustomEnchantManager;
 import me.athlaeos.enchantssquared.utility.EntityUtils;
 import me.athlaeos.enchantssquared.utility.ItemUtils;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.UUID;
 
-public class ScaleBig extends CustomEnchant implements TriggerOnRegularIntervalsEnchantment, AttributeEnchantment {
+public class ScaleBig extends CustomEnchant implements TriggerOnApplicationEnchantment, AttributeEnchantment {
     private final YamlConfiguration config;
     private final Collection<String> incompatibleVanillaEnchantments;
     private final Collection<String> incompatibleCustomEnchantments;
@@ -43,6 +44,7 @@ public class ScaleBig extends CustomEnchant implements TriggerOnRegularIntervals
         this.scaleBase = config.getDouble("enchantment_configuration.scale2.scale_base");
         this.scaleLv = config.getDouble("enchantment_configuration.scale2.scale_lv");
         this.affectsReach = config.getBoolean("enchantment_configuration.scale2.affects_reach");
+        this.slot = EquipmentSlotGroup.getByName(config.getString("enchantment_configuration.scale2.active_slot"));
 
         this.icon = ItemUtils.getIconFromConfig(config, "enchantment_configuration.scale2.icon", createIcon(Material.SLIME_BLOCK));
     }
@@ -150,7 +152,7 @@ public class ScaleBig extends CustomEnchant implements TriggerOnRegularIntervals
 
     @Override
     public String getWorldGuardFlagName() {
-        return "es-deny-scale2";
+        return null;
     }
 
     @Override
@@ -161,31 +163,21 @@ public class ScaleBig extends CustomEnchant implements TriggerOnRegularIntervals
     private final double scaleBase;
     private final double scaleLv;
     private final boolean affectsReach;
+    private final EquipmentSlotGroup slot;
 
     @Override
-    public long getInterval() {
-        return 20;
-    }
+    public void onApply(ItemStack i) {
+        if(i.getType() == Material.ENCHANTED_BOOK) return;
 
-    @Override
-    public void execute(Entity e, int level) {
-        if (!(e instanceof LivingEntity)) return;
-        if (shouldEnchantmentCancel(level, (LivingEntity) e, e.getLocation())) {
-            EntityUtils.entityRemoveUniqueAttribute((LivingEntity) e, "es_scale2_scale", Attribute.SCALE);
-            EntityUtils.entityRemoveUniqueAttribute((LivingEntity) e, "es_scale2_block_reach", Attribute.BLOCK_INTERACTION_RANGE);
-            EntityUtils.entityRemoveUniqueAttribute((LivingEntity) e, "es_scale2_entity_reach", Attribute.ENTITY_INTERACTION_RANGE);
-            return;
-        }
-
+        int level = CustomEnchantManager.getInstance().getEnchantStrength(i, this.type);
         double scaleBoost = scaleBase + ((level - 1) * scaleLv);
-
-        EntityUtils.entityAddUniqueAttribute((LivingEntity) e, SCALE_UUID, "es_scale2_scale", Attribute.SCALE, scaleBoost, AttributeModifier.Operation.ADD_SCALAR);
-        if (affectsReach){
-            EntityUtils.entityAddUniqueAttribute((LivingEntity) e, BLOCK_REACH_UUID, "es_scale2_block_reach", Attribute.BLOCK_INTERACTION_RANGE, scaleBoost, AttributeModifier.Operation.ADD_SCALAR);
-            EntityUtils.entityAddUniqueAttribute((LivingEntity) e, ENTITY_REACH_UUID, "es_scale2_entity_reach", Attribute.ENTITY_INTERACTION_RANGE, scaleBoost, AttributeModifier.Operation.ADD_SCALAR);
+        ItemUtils.itemAddUniqueAttribute(i, SCALE_UUID, "es_scale2_scale", Attribute.SCALE, scaleBoost, AttributeModifier.Operation.ADD_SCALAR, slot);
+        if(affectsReach) {
+            ItemUtils.itemAddUniqueAttribute(i, BLOCK_REACH_UUID, "es_scale2_block_reach", Attribute.BLOCK_INTERACTION_RANGE, scaleBoost, AttributeModifier.Operation.ADD_SCALAR, slot);
+            ItemUtils.itemAddUniqueAttribute(i, ENTITY_REACH_UUID, "es_scale2_entity_reach", Attribute.ENTITY_INTERACTION_RANGE, scaleBoost, AttributeModifier.Operation.ADD_SCALAR, slot);
         } else {
-            EntityUtils.entityRemoveUniqueAttribute((LivingEntity) e, "es_scale2_block_reach", Attribute.BLOCK_INTERACTION_RANGE);
-            EntityUtils.entityRemoveUniqueAttribute((LivingEntity) e, "es_scale2_entity_reach", Attribute.ENTITY_INTERACTION_RANGE);
+            ItemUtils.itemRemoveUniqueAttribute(i, "es_scale2_block_reach", Attribute.BLOCK_INTERACTION_RANGE);
+            ItemUtils.itemRemoveUniqueAttribute(i, "es_scale2_entity_reach", Attribute.ENTITY_INTERACTION_RANGE);
         }
     }
 
@@ -198,5 +190,11 @@ public class ScaleBig extends CustomEnchant implements TriggerOnRegularIntervals
         EntityUtils.entityRemoveUniqueAttribute(e, "es_scale2_scale", Attribute.SCALE);
         EntityUtils.entityRemoveUniqueAttribute(e, "es_scale2_block_reach", Attribute.BLOCK_INTERACTION_RANGE);
         EntityUtils.entityRemoveUniqueAttribute(e, "es_scale2_entity_reach", Attribute.ENTITY_INTERACTION_RANGE);
+    }
+
+    public void onRemove(ItemStack i) {
+        ItemUtils.itemRemoveUniqueAttribute(i, "es_scale2_scale", Attribute.SCALE);
+        ItemUtils.itemRemoveUniqueAttribute(i, "es_scale2_block_reach", Attribute.BLOCK_INTERACTION_RANGE);
+        ItemUtils.itemRemoveUniqueAttribute(i, "es_scale2_entity_reach", Attribute.ENTITY_INTERACTION_RANGE);
     }
 }

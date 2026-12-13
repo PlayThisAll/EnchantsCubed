@@ -1,35 +1,27 @@
-package me.athlaeos.enchantssquared.enchantments.regular_interval;
+package me.athlaeos.enchantssquared.enchantments.on_application;
 
 import me.athlaeos.enchantssquared.AttributeEnchantment;
-import me.athlaeos.enchantssquared.EnchantsSquared;
 import me.athlaeos.enchantssquared.config.ConfigManager;
-import me.athlaeos.enchantssquared.domain.EntityEquipment;
 import me.athlaeos.enchantssquared.domain.MaterialClassType;
 import me.athlaeos.enchantssquared.enchantments.CustomEnchant;
 import me.athlaeos.enchantssquared.enchantments.LevelService;
 import me.athlaeos.enchantssquared.enchantments.LevelsFromAllEquipment;
-import me.athlaeos.enchantssquared.managers.EntityEquipmentCacheManager;
+import me.athlaeos.enchantssquared.managers.CustomEnchantManager;
 import me.athlaeos.enchantssquared.utility.EntityUtils;
 import me.athlaeos.enchantssquared.utility.ItemUtils;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.UUID;
 
-public class ReinforcedPlating extends CustomEnchant implements TriggerOnRegularIntervalsEnchantment, AttributeEnchantment {
-    private final boolean cleanup;
+public class ReinforcedPlating extends CustomEnchant implements TriggerOnApplicationEnchantment, AttributeEnchantment {
     private final YamlConfiguration config;
     private final Collection<String> incompatibleVanillaEnchantments;
     private final Collection<String> incompatibleCustomEnchantments;
@@ -51,8 +43,7 @@ public class ReinforcedPlating extends CustomEnchant implements TriggerOnRegular
 
         this.armorBase = config.getDouble("enchantment_configuration.reinforced_plating.armor_base");
         this.armorLv = config.getDouble("enchantment_configuration.reinforced_plating.armor_lv");
-
-        this.cleanup = config.getBoolean("clean_old_enchantments");
+        this.slot = EquipmentSlotGroup.getByName(config.getString("enchantment_configuration.reinforced_plating.active_slot"));
 
         this.icon = ItemUtils.getIconFromConfig(config, "enchantment_configuration.reinforced_plating.icon", createIcon(Material.IRON_BLOCK));
     }
@@ -160,7 +151,7 @@ public class ReinforcedPlating extends CustomEnchant implements TriggerOnRegular
 
     @Override
     public String getWorldGuardFlagName() {
-        return "es-deny-reinforced-plating";
+        return null;
     }
 
     @Override
@@ -170,26 +161,15 @@ public class ReinforcedPlating extends CustomEnchant implements TriggerOnRegular
 
     private final double armorBase;
     private final double armorLv;
+    private final EquipmentSlotGroup slot;
 
     @Override
-    public long getInterval() {
-        return 20;
-    }
+    public void onApply(ItemStack i) {
+        if(i.getType() == Material.ENCHANTED_BOOK) return;
 
-    @Override
-    public void execute(Entity e, int level) {
-        if (!(e instanceof LivingEntity)) return;
-        if (shouldEnchantmentCancel(level, (LivingEntity) e, e.getLocation())) {
-            EntityUtils.entityRemoveUniqueAttribute((LivingEntity) e, "es_reinforced_plating", Attribute.ARMOR);
-            return;
-        }
-
+        int level = CustomEnchantManager.getInstance().getEnchantStrength(i, this.type);
         double armorBoost = armorBase + ((level - 1) * armorLv);
-
-        EntityUtils.entityAddUniqueAttribute((LivingEntity) e, PLATING_UUID, "es_reinforced_plating", Attribute.ARMOR, armorBoost,
-                AttributeModifier.Operation.ADD_NUMBER);
-
-        if (cleanup && e instanceof Player) stripEnchantmentAttributesFromAllEquipment((Player) e);
+        ItemUtils.itemAddUniqueAttribute(i, PLATING_UUID, "es_reinforced_plating", Attribute.ARMOR, armorBoost, AttributeModifier.Operation.ADD_NUMBER, slot);
     }
 
     public static final UUID PLATING_UUID = UUID.fromString("cbc54ab3-9fa8-40d1-b4ad-8b87ed81ba50");
@@ -199,22 +179,7 @@ public class ReinforcedPlating extends CustomEnchant implements TriggerOnRegular
         EntityUtils.entityRemoveUniqueAttribute(e, "es_reinforced_plating", Attribute.ARMOR);
     }
 
-    private void stripEnchantmentAttributesFromAllEquipment(Player p){
-        EntityEquipment equipment = EntityEquipmentCacheManager.getInstance().getAndCacheEquipment(p);
-        if (equipment.getHelmetEnchantments().containsKey(this)) stripEnchantmentAttributesFromItem(equipment.getHelmet());
-        if (equipment.getChestplateEnchantments().containsKey(this)) stripEnchantmentAttributesFromItem(equipment.getChestplate());
-        if (equipment.getLeggingsEnchantments().containsKey(this)) stripEnchantmentAttributesFromItem(equipment.getLeggings());
-        if (equipment.getBootsEnchantments().containsKey(this)) stripEnchantmentAttributesFromItem(equipment.getBoots());
-        if (equipment.getMainHandEnchantments().containsKey(this)) stripEnchantmentAttributesFromItem(equipment.getMainHand());
-        if (equipment.getOffHandEnchantments().containsKey(this)) stripEnchantmentAttributesFromItem(equipment.getOffHand());
-    }
-
-    private void stripEnchantmentAttributesFromItem(ItemStack i){
-        if (ItemUtils.isAirOrNull(i)) return;
-        ItemMeta meta = i.getItemMeta();
-        if (meta == null) return;
-        if (meta.getAttributeModifiers(Attribute.ARMOR) == null) return;
-        meta.removeAttributeModifier(Attribute.ARMOR);
-        i.setItemMeta(meta);
+    public void onRemove(ItemStack i) {
+        ItemUtils.itemRemoveUniqueAttribute(i, "es_reinforced_plating", Attribute.ARMOR);
     }
 }

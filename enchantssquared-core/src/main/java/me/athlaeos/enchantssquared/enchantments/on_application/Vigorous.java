@@ -152,7 +152,7 @@ public class Vigorous extends CustomEnchant implements TriggerOnApplicationEncha
 
     @Override
     public String getWorldGuardFlagName() {
-        return "es-deny-vigorous";
+        return null;
     }
 
     @Override

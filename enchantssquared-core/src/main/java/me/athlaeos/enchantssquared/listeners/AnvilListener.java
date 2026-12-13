@@ -4,6 +4,7 @@ import me.athlaeos.enchantssquared.EnchantsSquared;
 import me.athlaeos.enchantssquared.config.ConfigManager;
 import me.athlaeos.enchantssquared.domain.AnvilCombinationResult;
 import me.athlaeos.enchantssquared.enchantments.CustomEnchant;
+import me.athlaeos.enchantssquared.enchantments.on_application.TriggerOnApplicationEnchantment;
 import me.athlaeos.enchantssquared.managers.CustomEnchantManager;
 import me.athlaeos.enchantssquared.utility.ChatUtils;
 import me.athlaeos.enchantssquared.utility.ItemUtils;
@@ -75,9 +76,13 @@ public class AnvilListener implements Listener {
                     for (CustomEnchant en : new HashSet<>(enchantments.keySet())){
                         if (!en.hasPermission(p)) {
                             enchantments.remove(en);
+                            continue;
                         }
                     }
                     CustomEnchantManager.getInstance().setItemEnchants(r, enchantments);
+                    for (CustomEnchant en : enchantments.keySet()) {
+                        if(en instanceof TriggerOnApplicationEnchantment enchant) enchant.onApply(r);
+                    }
                 }
                 e.setResult(r);
                 break;

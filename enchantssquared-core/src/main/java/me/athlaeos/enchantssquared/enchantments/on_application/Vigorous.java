@@ -1,35 +1,27 @@
-package me.athlaeos.enchantssquared.enchantments.regular_interval;
+package me.athlaeos.enchantssquared.enchantments.on_application;
 
 import me.athlaeos.enchantssquared.AttributeEnchantment;
-import me.athlaeos.enchantssquared.EnchantsSquared;
 import me.athlaeos.enchantssquared.config.ConfigManager;
-import me.athlaeos.enchantssquared.domain.EntityEquipment;
 import me.athlaeos.enchantssquared.domain.MaterialClassType;
 import me.athlaeos.enchantssquared.enchantments.CustomEnchant;
 import me.athlaeos.enchantssquared.enchantments.LevelService;
 import me.athlaeos.enchantssquared.enchantments.LevelsFromAllEquipment;
-import me.athlaeos.enchantssquared.managers.EntityEquipmentCacheManager;
+import me.athlaeos.enchantssquared.managers.CustomEnchantManager;
 import me.athlaeos.enchantssquared.utility.EntityUtils;
 import me.athlaeos.enchantssquared.utility.ItemUtils;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.UUID;
 
-public class Vigorous extends CustomEnchant implements TriggerOnRegularIntervalsEnchantment, AttributeEnchantment {
-    private final boolean cleanup;
+public class Vigorous extends CustomEnchant implements TriggerOnApplicationEnchantment, AttributeEnchantment {
     private final YamlConfiguration config;
     private final Collection<String> incompatibleVanillaEnchantments;
     private final Collection<String> incompatibleCustomEnchantments;
@@ -52,8 +44,7 @@ public class Vigorous extends CustomEnchant implements TriggerOnRegularIntervals
         this.healthBase = config.getDouble("enchantment_configuration.vigorous.health_base");
         this.healthLv = config.getDouble("enchantment_configuration.vigorous.health_lv");
         this.percentileIncrease = config.getBoolean("enchantment_configuration.vigorous.percentile_increase");
-
-        this.cleanup = config.getBoolean("clean_old_enchantments");
+        this.slot = EquipmentSlotGroup.getByName(config.getString("enchantment_configuration.vigorous.active_slot"));
 
         this.icon = ItemUtils.getIconFromConfig(config, "enchantment_configuration.vigorous.icon", createIcon(Material.GLISTERING_MELON_SLICE));
     }
@@ -161,7 +152,7 @@ public class Vigorous extends CustomEnchant implements TriggerOnRegularIntervals
 
     @Override
     public String getWorldGuardFlagName() {
-        return "es-deny-vigorous";
+        return null;
     }
 
     @Override
@@ -172,51 +163,26 @@ public class Vigorous extends CustomEnchant implements TriggerOnRegularIntervals
     private final double healthBase;
     private final double healthLv;
     private final boolean percentileIncrease;
+    private final EquipmentSlotGroup slot;
 
     @Override
-    public long getInterval() {
-        return 20;
-    }
+    public void onApply(ItemStack i) {
+        if(i.getType() == Material.ENCHANTED_BOOK) return;
 
-    @Override
-    public void execute(Entity e, int level) {
-        if (!(e instanceof LivingEntity)) return;
-        if (shouldEnchantmentCancel(level, (LivingEntity) e, e.getLocation())) {
-            EntityUtils.removeUniqueAttribute((LivingEntity) e, "es_vigorous", Attribute.MAX_HEALTH);
-            return;
-        }
-
+        int level = CustomEnchantManager.getInstance().getEnchantStrength(i, this.type);
         double healthBoost = healthBase + ((level - 1) * healthLv);
-
-        EntityUtils.addUniqueAttribute((LivingEntity) e, HEALTH_UUID, "es_vigorous", Attribute.MAX_HEALTH, healthBoost,
-                percentileIncrease ? AttributeModifier.Operation.ADD_SCALAR : AttributeModifier.Operation.ADD_NUMBER);
-
-        if (cleanup && e instanceof Player) stripEnchantmentAttributesFromAllEquipment((Player) e);
+        ItemUtils.itemAddUniqueAttribute(i, HEALTH_UUID, "es_vigorous", Attribute.MAX_HEALTH, healthBoost,
+                percentileIncrease ? AttributeModifier.Operation.ADD_SCALAR : AttributeModifier.Operation.ADD_NUMBER, slot);
     }
 
     public static final UUID HEALTH_UUID = UUID.fromString("a6bc900f-dee8-47ef-8363-4146f5735703");
 
-    private void stripEnchantmentAttributesFromAllEquipment(Player p){
-        EntityEquipment equipment = EntityEquipmentCacheManager.getInstance().getAndCacheEquipment(p);
-        if (equipment.getHelmetEnchantments().containsKey(this)) stripEnchantmentAttributesFromItem(equipment.getHelmet());
-        if (equipment.getChestplateEnchantments().containsKey(this)) stripEnchantmentAttributesFromItem(equipment.getChestplate());
-        if (equipment.getLeggingsEnchantments().containsKey(this)) stripEnchantmentAttributesFromItem(equipment.getLeggings());
-        if (equipment.getBootsEnchantments().containsKey(this)) stripEnchantmentAttributesFromItem(equipment.getBoots());
-        if (equipment.getMainHandEnchantments().containsKey(this)) stripEnchantmentAttributesFromItem(equipment.getMainHand());
-        if (equipment.getOffHandEnchantments().containsKey(this)) stripEnchantmentAttributesFromItem(equipment.getOffHand());
-    }
-
-    private void stripEnchantmentAttributesFromItem(ItemStack i){
-        if (ItemUtils.isAirOrNull(i)) return;
-        ItemMeta meta = i.getItemMeta();
-        if (meta == null) return;
-        if (meta.getAttributeModifiers(Attribute.MAX_HEALTH) == null) return;
-        meta.removeAttributeModifier(Attribute.MAX_HEALTH);
-        i.setItemMeta(meta);
-    }
-
     @Override
     public void cleanAttribute(LivingEntity e) {
-        EntityUtils.removeUniqueAttribute(e, "es_vigorous", Attribute.MAX_HEALTH);
+        EntityUtils.entityRemoveUniqueAttribute(e, "es_vigorous", Attribute.MAX_HEALTH);
+    }
+
+    public void onRemove(ItemStack i) {
+        ItemUtils.itemRemoveUniqueAttribute(i, "es_vigorous", Attribute.MAX_HEALTH);
     }
 }

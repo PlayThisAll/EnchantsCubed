@@ -27,6 +27,7 @@ public class WorldGuardHook {
     public void registerFlags(){
         registerFlag("es-deny-all");
         for (CustomEnchant e : CustomEnchantManager.getInstance().getAllEnchants().values()){
+            if(e.getWorldGuardFlagName() == null) continue;
             registerFlag(e.getWorldGuardFlagName());
         }
     }

@@ -3,6 +3,7 @@ package me.athlaeos.enchantssquared.listeners;
 import me.athlaeos.enchantssquared.EnchantsSquared;
 import me.athlaeos.enchantssquared.config.ConfigManager;
 import me.athlaeos.enchantssquared.enchantments.CustomEnchant;
+import me.athlaeos.enchantssquared.enchantments.on_application.TriggerOnApplicationEnchantment;
 import me.athlaeos.enchantssquared.managers.CustomEnchantManager;
 import me.athlaeos.enchantssquared.utility.ChatUtils;
 import org.bukkit.entity.HumanEntity;
@@ -41,8 +42,9 @@ public class GrindstoneListener implements Listener {
                 ItemStack item = e.getCurrentItem();
                 if (item != null){
                     Map<CustomEnchant, Integer> enchantments = CustomEnchantManager.getInstance().getItemsEnchantsFromPDC(item);
-                    for (CustomEnchant enchant : new HashSet<>(enchantments.keySet())){
-                        enchantments.remove(enchant);
+                    for (CustomEnchant en : new HashSet<>(enchantments.keySet())){
+                        if(en instanceof TriggerOnApplicationEnchantment enchant) enchant.onRemove(item);
+                        enchantments.remove(en);
                     }
                     CustomEnchantManager.getInstance().setItemEnchants(item, enchantments);
                 }

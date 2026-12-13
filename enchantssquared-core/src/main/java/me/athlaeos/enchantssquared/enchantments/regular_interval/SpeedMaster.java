@@ -173,18 +173,18 @@ public class SpeedMaster extends CustomEnchant implements TriggerOnRegularInterv
     public void execute(Entity e, int level) {
         if (!(e instanceof LivingEntity)) return;
         if (shouldEnchantmentCancel(level, (LivingEntity) e, e.getLocation())) {
-            EntityUtils.removeUniqueAttribute((LivingEntity) e, "es_speed_master", Attribute.MOVEMENT_SPEED);
+            EntityUtils.entityRemoveUniqueAttribute((LivingEntity) e, "es_speed_master", Attribute.MOVEMENT_SPEED);
             if(e.getVehicle() instanceof LivingEntity mount) {
-                EntityUtils.removeUniqueAttribute((LivingEntity) mount, "es_speed_master", Attribute.MOVEMENT_SPEED);
+                EntityUtils.entityRemoveUniqueAttribute((LivingEntity) mount, "es_speed_master", Attribute.MOVEMENT_SPEED);
             }
             return;
         }
 
         double speedBoost = speedBase + ((level - 1) * speedLv);
 
-        EntityUtils.addUniqueAttribute((LivingEntity) e, SPEED_MASTER_UUID, "es_speed_master", Attribute.MOVEMENT_SPEED, speedBoost, AttributeModifier.Operation.ADD_SCALAR);
+        EntityUtils.entityAddUniqueAttribute((LivingEntity) e, SPEED_MASTER_UUID, "es_speed_master", Attribute.MOVEMENT_SPEED, speedBoost, AttributeModifier.Operation.ADD_SCALAR);
         if(e.getVehicle() instanceof LivingEntity mount) {
-            EntityUtils.addUniqueAttribute((LivingEntity) mount, SPEED_MASTER_UUID, "es_speed_master", Attribute.MOVEMENT_SPEED, speedBoost, AttributeModifier.Operation.ADD_SCALAR);
+            EntityUtils.entityAddUniqueAttribute((LivingEntity) mount, SPEED_MASTER_UUID, "es_speed_master", Attribute.MOVEMENT_SPEED, speedBoost, AttributeModifier.Operation.ADD_SCALAR);
         }
     }
 
@@ -192,16 +192,16 @@ public class SpeedMaster extends CustomEnchant implements TriggerOnRegularInterv
 
     @Override
     public void cleanAttribute(LivingEntity e) {
-        EntityUtils.removeUniqueAttribute(e, "es_speed_master", Attribute.MOVEMENT_SPEED);
+        EntityUtils.entityRemoveUniqueAttribute(e, "es_speed_master", Attribute.MOVEMENT_SPEED);
         if(e.getVehicle() instanceof LivingEntity mount) {
-            EntityUtils.removeUniqueAttribute((LivingEntity) mount, "es_speed_master", Attribute.MOVEMENT_SPEED);
+            EntityUtils.entityRemoveUniqueAttribute((LivingEntity) mount, "es_speed_master", Attribute.MOVEMENT_SPEED);
         }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onDismount(EntityDismountEvent event) {
         if(event.getDismounted() instanceof LivingEntity mount) {
-            EntityUtils.removeUniqueAttribute((LivingEntity) mount, "es_speed_master", Attribute.MOVEMENT_SPEED);
+            EntityUtils.entityRemoveUniqueAttribute((LivingEntity) mount, "es_speed_master", Attribute.MOVEMENT_SPEED);
         }
     }
 }

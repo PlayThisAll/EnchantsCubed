@@ -75,13 +75,13 @@ warning_no_permission: "&cYou do not have permission to use this command"
 # Confirmation message when reloading
 reload_successful: "&aReload complete!"
 
-# Confirmation message when enchanting an item using the "/es enchant" command
+# Confirmation message when enchanting an item using the "/ec enchant" command
 enchant_successful: "&aEnchant successful!"
-# Failure message when enchanting an item using the "/es enchant" command and the player isn't holding an item
+# Failure message when enchanting an item using the "/ec enchant" command and the player isn't holding an item
 enchant_failed: "&cYou have to be holding an item to enchant"
-# Warning message when enchanting an item using the "/es enchant" command and the player uses a level that is very high
+# Warning message when enchanting an item using the "/ec enchant" command and the player uses a level that is very high
 enchant_warning: "&cUsing very high enchant levels may cause extreme lag or be unstable with some enchants (ex. Shockwave)"
-# Description message within the "/es help" command of the enchant command
+# Description message within the "/ec help" command of the enchant command
 enchant_description: "Used to enchant any item with any custom enchant"
 
 #salvage was unsuccesful
@@ -95,17 +95,20 @@ repair_partial: "Advanced arcane power has decreased for the item."
 #repair was succesful
 repair_success: "&aYou have sustained the advanced arcane energies within the item."
 
-# Description message within the "/es help" command of the help command
-help_description: "Shows a summary of all commands for EnchantsSquared"
+# Description message within the "/ec help" command of the help command
+help_description: "Shows a summary of all commands for Enchants Cubed"
 
-# Description message within the "/es help" command of the reload command
+# Description message within the "/ec help" command of the reload command
 reload_description: "Reloads all configs into the game"
 
-# Confirmation message when removing a line of lore/enchant with the "/es remove"
+# Description message within the "/ec help" command of the reloadItems command
+reload_items_description: "Reload target's items to apply application enchants, defaults to the user"
+
+# Confirmation message when removing a line of lore/enchant with the "/ec remove"
 remove_enchant_successful: "&aLore removed!"
 # Failure message when removing a line of lore/enchant off an item that has no lore
 remove_enchant_failed: "&cItem has no enchants"
-# Description message within the "/es help" command of the remove enchant command
+# Description message within the "/ec help" command of the remove enchant command
 remove_enchant_description: "Removes a line of lore/enchant from a held item. Line number starts at 1"
 
 # Confirmation message when giving an enchanted item
@@ -118,20 +121,20 @@ error_invalid_syntax: "&cInvalid syntax: %reason%"
 reason_invalid_level: "&cInvalid/no level given"
 # Reason 2 part of error_invalid_syntax, when no (valid) enchantment was given
 reason_invalid_enchant: "&cInvalid enchantment given"
-# Description message within the "/es help" command of the give enchanted item command
+# Description message within the "/ec help" command of the give enchanted item command
 give_item_description: "Adds an item with the given enchantments to a player's inventory"
 
 debug_description: "Enables/disables debug mode, which sends status messages to the player that help the developer fix possible issues"
 
-# Description message withing the "/es help" command of the enchant list command
+# Description message withing the "/ec help" command of the enchant list command
 list_description: "Shows a list of all enabled enchants as well as a description"
-# Translation of "weight" or rarity within the "/es list" command
+# Translation of "weight" or rarity within the "/ec list" command
 eslist_weight: "&eRarity: &7"
-# Translation of "max level" within the "/es list" command
+# Translation of "max level" within the "/ec list" command
 max_level_translation: "&eMax Level: &7%lv_roman%"
-# Translation of "compatible items" within the "/es list" command
+# Translation of "compatible items" within the "/ec list" command
 compatible_item_translation: "&eCompatible Items: &7"
-# Description message within the "/es help" command of the enchant menu command
+# Description message within the "/ec help" command of the enchant menu command
 menu_description: "Shows a list of all enabled enchants in a handy GUI"
 # Error message when the the command sender enters a player name of a player that isn"t online
 error_player_not_found: "&cPlayer not found"

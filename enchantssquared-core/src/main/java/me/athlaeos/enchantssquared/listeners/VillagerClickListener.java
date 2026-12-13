@@ -30,10 +30,24 @@ public class VillagerClickListener implements Listener {
     private final double otherCustomEnchantChance;
     private final int otherCustomEnchantRolls;
     private final NamespacedKey key = new NamespacedKey(EnchantsSquared.getPlugin(), "es_tradeitem_custom");
+    private final NamespacedKey oldKey = new NamespacedKey("enchantssquared", "es_tradeitem_custom");
     public VillagerClickListener(){
         bookCustomEnchantChance = ConfigManager.getInstance().getConfig("config.yml").get().getDouble("custom_enchant_trade_rate_book");
         otherCustomEnchantChance = ConfigManager.getInstance().getConfig("config.yml").get().getDouble("custom_enchant_trade_rate_other");
         otherCustomEnchantRolls = Math.max(1, ConfigManager.getInstance().getConfig("config.yml").get().getInt("custom_enchant_trade_rolls_other"));
+    }
+
+    
+    private ItemStack updateItemPDC(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        if(meta.getPersistentDataContainer().has(oldKey, PersistentDataType.SHORT)) {
+            meta.getPersistentDataContainer().set(key, PersistentDataType.SHORT,
+                meta.getPersistentDataContainer().get(oldKey, PersistentDataType.SHORT)
+            );
+            meta.getPersistentDataContainer().remove(oldKey);
+        }
+        item.setItemMeta(meta);
+        return item;
     }
 
     @EventHandler
@@ -49,6 +63,7 @@ public class VillagerClickListener implements Listener {
                     villagerTrades.add(trade);
                     continue;
                 }
+                tradeItem = updateItemPDC(tradeItem);
                 if (tradeItem.getItemMeta().getPersistentDataContainer().has(key, PersistentDataType.SHORT)){
                     villagerTrades.add(trade);
                     continue;

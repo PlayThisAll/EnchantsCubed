@@ -206,20 +206,20 @@ public class EntityUtils {
         return null;
     }
 
-    public static void addUniqueAttribute(LivingEntity e, UUID uuid, String identifier, Attribute type, double amount, AttributeModifier.Operation operation){
-        EnchantsSquared.getNms().addUniqueAttribute(e, uuid, identifier, type, amount, operation);
+    public static void entityAddUniqueAttribute(LivingEntity e, UUID uuid, String identifier, Attribute type, double amount, AttributeModifier.Operation operation){
+        EnchantsSquared.getNms().entityAddUniqueAttribute(e, uuid, identifier, type, amount, operation);
     }
 
-    public static boolean hasUniqueAttribute(LivingEntity e, UUID uuid, String identifier, Attribute type){
-        return EnchantsSquared.getNms().hasUniqueAttribute(e, uuid, identifier, type);
+    public static boolean entityHasUniqueAttribute(LivingEntity e, UUID uuid, String identifier, Attribute type){
+        return EnchantsSquared.getNms().entityHasUniqueAttribute(e, uuid, identifier, type);
     }
 
-    public static double getUniqueAttributeValue(LivingEntity e, UUID uuid, String identifier, Attribute type){
-        return EnchantsSquared.getNms().getUniqueAttributeValue(e, uuid, identifier, type);
+    public static double entityGetUniqueAttributeValue(LivingEntity e, UUID uuid, String identifier, Attribute type){
+        return EnchantsSquared.getNms().entityGetUniqueAttributeValue(e, uuid, identifier, type);
     }
 
-    public static void removeUniqueAttribute(LivingEntity e, String identifier, Attribute type){
-        EnchantsSquared.getNms().removeUniqueAttribute(e, identifier, type);
+    public static void entityRemoveUniqueAttribute(LivingEntity e, String identifier, Attribute type){
+        EnchantsSquared.getNms().entityRemoveUniqueAttribute(e, identifier, type);
     }
 
     public static void applyPotionEffectIfStronger(LivingEntity entity, PotionEffect effect){

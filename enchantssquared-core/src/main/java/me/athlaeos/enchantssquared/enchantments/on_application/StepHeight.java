@@ -1,4 +1,4 @@
-package me.athlaeos.enchantssquared.enchantments.regular_interval;
+package me.athlaeos.enchantssquared.enchantments.on_application;
 
 import me.athlaeos.enchantssquared.AttributeEnchantment;
 import me.athlaeos.enchantssquared.config.ConfigManager;
@@ -6,21 +6,22 @@ import me.athlaeos.enchantssquared.domain.MaterialClassType;
 import me.athlaeos.enchantssquared.enchantments.CustomEnchant;
 import me.athlaeos.enchantssquared.enchantments.LevelService;
 import me.athlaeos.enchantssquared.enchantments.LevelsFromAllEquipment;
+import me.athlaeos.enchantssquared.managers.CustomEnchantManager;
 import me.athlaeos.enchantssquared.utility.EntityUtils;
 import me.athlaeos.enchantssquared.utility.ItemUtils;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.UUID;
 
-public class StepHeight extends CustomEnchant implements TriggerOnRegularIntervalsEnchantment, AttributeEnchantment {
+public class StepHeight extends CustomEnchant implements TriggerOnApplicationEnchantment, AttributeEnchantment {
     private final YamlConfiguration config;
     private final Collection<String> incompatibleVanillaEnchantments;
     private final Collection<String> incompatibleCustomEnchantments;
@@ -42,6 +43,7 @@ public class StepHeight extends CustomEnchant implements TriggerOnRegularInterva
 
         this.stepHeightBase = config.getDouble("enchantment_configuration.step_height.step_height_base");
         this.stepHeightLv = config.getDouble("enchantment_configuration.step_height.step_height_lv");
+        this.slot = EquipmentSlotGroup.getByName(config.getString("enchantment_configuration.step_height.active_slot"));
 
         this.icon = ItemUtils.getIconFromConfig(config, "enchantment_configuration.step_height.icon", createIcon(Material.SADDLE));
     }
@@ -149,7 +151,7 @@ public class StepHeight extends CustomEnchant implements TriggerOnRegularInterva
 
     @Override
     public String getWorldGuardFlagName() {
-        return "es-deny-step-height";
+        return null;
     }
 
     @Override
@@ -159,29 +161,25 @@ public class StepHeight extends CustomEnchant implements TriggerOnRegularInterva
 
     private final double stepHeightBase;
     private final double stepHeightLv;
+    private final EquipmentSlotGroup slot;
 
     @Override
-    public long getInterval() {
-        return 20;
-    }
+    public void onApply(ItemStack i) {
+        if(i.getType() == Material.ENCHANTED_BOOK) return;
 
-    @Override
-    public void execute(Entity e, int level) {
-        if (!(e instanceof LivingEntity)) return;
-        if (shouldEnchantmentCancel(level, (LivingEntity) e, e.getLocation())) {
-            EntityUtils.removeUniqueAttribute((LivingEntity) e, "es_step_height", Attribute.STEP_HEIGHT);
-            return;
-        }
-
+        int level = CustomEnchantManager.getInstance().getEnchantStrength(i, this.type);
         double stepHeightBoost = stepHeightBase + ((level - 1) * stepHeightLv);
-
-        EntityUtils.addUniqueAttribute((LivingEntity) e, STEP_HEIGHT_UUID, "es_step_height", Attribute.STEP_HEIGHT, stepHeightBoost, AttributeModifier.Operation.ADD_NUMBER);
+        ItemUtils.itemAddUniqueAttribute(i, STEP_HEIGHT_UUID, "es_step_height", Attribute.STEP_HEIGHT, stepHeightBoost, AttributeModifier.Operation.ADD_NUMBER, slot);
     }
 
-    public static final UUID STEP_HEIGHT_UUID = UUID.fromString("2601f8bd-cfc4-4c8c-8ab2-6ef085e3bd6c");
+    public static final UUID STEP_HEIGHT_UUID = UUID.fromString("a6bc900f-dee8-47ef-8363-4146f5735703");
 
     @Override
     public void cleanAttribute(LivingEntity e) {
-        EntityUtils.removeUniqueAttribute(e, "es_step_height", Attribute.STEP_HEIGHT);
+        EntityUtils.entityRemoveUniqueAttribute(e, "es_step_height", Attribute.STEP_HEIGHT);
+    }
+
+    public void onRemove(ItemStack i) {
+        ItemUtils.itemRemoveUniqueAttribute(i, "es_step_height", Attribute.STEP_HEIGHT);
     }
 }

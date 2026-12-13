@@ -1,25 +1,26 @@
-package me.athlaeos.enchantssquared.enchantments.regular_interval;
+package me.athlaeos.enchantssquared.enchantments.on_application;
 
+import me.athlaeos.enchantssquared.AttributeEnchantment;
 import me.athlaeos.enchantssquared.config.ConfigManager;
 import me.athlaeos.enchantssquared.domain.MaterialClassType;
 import me.athlaeos.enchantssquared.enchantments.CustomEnchant;
 import me.athlaeos.enchantssquared.enchantments.LevelService;
 import me.athlaeos.enchantssquared.enchantments.LevelsFromAllEquipment;
-import me.athlaeos.enchantssquared.utility.EntityUtils;
+import me.athlaeos.enchantssquared.managers.CustomEnchantManager;
 import me.athlaeos.enchantssquared.utility.ItemUtils;
-import me.athlaeos.enchantssquared.utility.PotionEffectMappings;
 import org.bukkit.Material;
+import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.UUID;
 
-public class Haste extends CustomEnchant implements TriggerOnRegularIntervalsEnchantment {
+public class Haste extends CustomEnchant implements TriggerOnApplicationEnchantment, AttributeEnchantment {
     private final YamlConfiguration config;
     private final Collection<String> incompatibleVanillaEnchantments;
     private final Collection<String> incompatibleCustomEnchantments;
@@ -39,9 +40,9 @@ public class Haste extends CustomEnchant implements TriggerOnRegularIntervalsEnc
         this.incompatibleVanillaEnchantments = new HashSet<>(config.getStringList("enchantment_configuration.haste.incompatible_vanilla_enchantments"));
         this.incompatibleCustomEnchantments = new HashSet<>(config.getStringList("enchantment_configuration.haste.incompatible_custom_enchantments"));
 
-        this.amplifierBase = config.getInt("enchantment_configuration.haste.amplifier");
-        this.amplifierLv = config.getInt("enchantment_configuration.haste.amplifier_lv");
-        this.duration = config.getInt("enchantment_configuration.haste.duration");
+        this.hasteBase = config.getDouble("enchantment_configuration.haste.haste_base");
+        this.hasteLv = config.getDouble("enchantment_configuration.haste.haste_lv");
+        this.slot = EquipmentSlotGroup.getByName(config.getString("enchantment_configuration.haste.active_slot"));
 
         this.icon = ItemUtils.getIconFromConfig(config, "enchantment_configuration.haste.icon", createIcon(Material.GOLDEN_PICKAXE));
     }
@@ -149,7 +150,7 @@ public class Haste extends CustomEnchant implements TriggerOnRegularIntervalsEnc
 
     @Override
     public String getWorldGuardFlagName() {
-        return "es-deny-haste";
+        return null;
     }
 
     @Override
@@ -157,24 +158,27 @@ public class Haste extends CustomEnchant implements TriggerOnRegularIntervalsEnc
         return naturallyCompatibleWith;
     }
 
-    private final int amplifierBase;
-    private final int amplifierLv;
-    private final int duration;
+    private final double hasteBase;
+    private final double hasteLv;
+    private final EquipmentSlotGroup slot;
 
-    @Override
-    public long getInterval() {
-        return 20;
+    public void onApply(ItemStack i) {
+        if(i.getType() == Material.ENCHANTED_BOOK) return;
+
+        int level = CustomEnchantManager.getInstance().getEnchantStrength(i, this.type);
+        double hasteBoost = hasteBase + ((level - 1) * hasteLv);
+        ItemUtils.itemAddUniqueAttribute(i, HASTE_MINING_UUID, "es_haste_mining", Attribute.BLOCK_BREAK_SPEED, hasteBoost, AttributeModifier.Operation.ADD_SCALAR, slot);
+        ItemUtils.itemAddUniqueAttribute(i, HASTE_ATTACK_UUID, "es_haste_attack", Attribute.ATTACK_SPEED, hasteBoost / 2, AttributeModifier.Operation.ADD_SCALAR, slot);
     }
 
-    @Override
-    public void execute(Entity e, int level) {
-        if (!(e instanceof LivingEntity)) return;
-        if (shouldEnchantmentCancel(level, (LivingEntity) e, e.getLocation())) return;
-        LivingEntity entity = (LivingEntity) e;
+    public static final UUID HASTE_MINING_UUID = UUID.fromString("a556fcd1-03e4-4001-b37d-9f955cf26372");
+    public static final UUID HASTE_ATTACK_UUID = UUID.fromString("7432330c-7f1e-400e-98b1-640c40123875");
 
-        int finalAmplifier = amplifierBase + ((level - 1) * amplifierLv);
-        EntityUtils.applyPotionEffectIfStronger(entity,
-                new PotionEffect(PotionEffectMappings.HASTE.getPotionEffectType(), duration, finalAmplifier, true, false, false)
-        );
+    @Override
+    public void cleanAttribute(LivingEntity e) {}
+
+    public void onRemove(ItemStack i) {
+        ItemUtils.itemRemoveUniqueAttribute(i, "es_haste_mining", Attribute.BLOCK_BREAK_SPEED);
+        ItemUtils.itemRemoveUniqueAttribute(i, "es_haste_attack", Attribute.ATTACK_SPEED);
     }
 }

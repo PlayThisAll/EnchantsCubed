@@ -39,6 +39,7 @@ public class VoidTouchedStatus extends CustomStatus implements TriggerOnAttacked
 
     public void onAttacked(EntityDamageByEntityEvent e, LivingEntity realAttacker) {
         LivingEntity victim = (LivingEntity) e.getEntity();
+        if(realAttacker == null) return;
         StatusData data = getStatusData(victim.getUniqueId(), realAttacker.getUniqueId());
         if(data == null) return;
         if(data.getEndTime() < CustomStatusManager.getInstance().getTickCount()) {

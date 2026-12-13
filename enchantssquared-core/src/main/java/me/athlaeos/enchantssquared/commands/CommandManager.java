@@ -30,6 +30,7 @@ public class CommandManager implements TabExecutor {
 		commands.put("list", new GetEnchantListCommand());
 		commands.put("menu", new GetEnchantMenuCommand());
 		commands.put("give", new GetEnchantedItemCommand());
+		commands.put("reloadItems", new ReloadApplyEnchants());
 
 	    ((HelpCommand) commands.get("help")).giveCommandMap(commands);
 
@@ -52,8 +53,8 @@ public class CommandManager implements TabExecutor {
 	@Override
 	public boolean onCommand(CommandSender sender, org.bukkit.command.Command cmd, String name, String[] args) {
 		if (args.length == 0) {
-			sender.sendMessage(ChatUtils.chat(String.format("&dEnchants Squared v%s by Athlaeos", EnchantsSquared.getPlugin().getDescription().getVersion())));
-			sender.sendMessage(ChatUtils.chat("&7/es help"));
+			sender.sendMessage(ChatUtils.chat(String.format("&dEnchants Cubed v%s by Prototer", EnchantsSquared.getPlugin().getDescription().getVersion())));
+			sender.sendMessage(ChatUtils.chat("&7/ec help"));
 			return true;
 		}
 		

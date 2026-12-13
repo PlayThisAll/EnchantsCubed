@@ -1,4 +1,4 @@
-package me.athlaeos.enchantssquared.enchantments.regular_interval;
+package me.athlaeos.enchantssquared.enchantments.on_application;
 
 import me.athlaeos.enchantssquared.AttributeEnchantment;
 import me.athlaeos.enchantssquared.config.ConfigManager;
@@ -6,23 +6,22 @@ import me.athlaeos.enchantssquared.domain.MaterialClassType;
 import me.athlaeos.enchantssquared.enchantments.CustomEnchant;
 import me.athlaeos.enchantssquared.enchantments.LevelService;
 import me.athlaeos.enchantssquared.enchantments.LevelsFromAllEquipment;
+import me.athlaeos.enchantssquared.managers.CustomEnchantManager;
 import me.athlaeos.enchantssquared.utility.EntityUtils;
 import me.athlaeos.enchantssquared.utility.ItemUtils;
-import me.athlaeos.enchantssquared.utility.PotionEffectMappings;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.potion.PotionEffect;
 
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.UUID;
 
-public class CurseHeavy extends CustomEnchant implements TriggerOnRegularIntervalsEnchantment, AttributeEnchantment {
+public class CurseHeavy extends CustomEnchant implements TriggerOnApplicationEnchantment, AttributeEnchantment {
     private final YamlConfiguration config;
     private final Collection<String> incompatibleVanillaEnchantments;
     private final Collection<String> incompatibleCustomEnchantments;
@@ -45,9 +44,9 @@ public class CurseHeavy extends CustomEnchant implements TriggerOnRegularInterva
         this.slowBase = config.getDouble("enchantment_configuration.curse_heavy.slow_base");
         this.slowLv = config.getDouble("enchantment_configuration.curse_heavy.slow_lv");
         this.fatigue = config.getBoolean("enchantment_configuration.curse_heavy.fatigue");
-        this.fatigueAmplifierBase = config.getInt("enchantment_configuration.curse_heavy.amplifier_fatigue");
-        this.fatigueAmplifierLv = config.getInt("enchantment_configuration.curse_heavy.amplifier_lv_fatigue");
-        this.fatigueDuration = config.getInt("enchantment_configuration.curse_heavy.duration");
+        this.fatigueBase = config.getInt("enchantment_configuration.curse_heavy.fatigue_base");
+        this.fatigueLv = config.getInt("enchantment_configuration.curse_heavy.fatigue_lv");
+        this.slot = EquipmentSlotGroup.getByName(config.getString("enchantment_configuration.curse_heavy.active_slot"));
 
         this.icon = ItemUtils.getIconFromConfig(config, "enchantment_configuration.curse_heavy.icon", createIcon(Material.ANVIL));
     }
@@ -155,7 +154,7 @@ public class CurseHeavy extends CustomEnchant implements TriggerOnRegularInterva
 
     @Override
     public String getWorldGuardFlagName() {
-        return "es-deny-curse-heavy";
+        return null;
     }
 
     @Override
@@ -171,40 +170,38 @@ public class CurseHeavy extends CustomEnchant implements TriggerOnRegularInterva
     private final double slowBase;
     private final double slowLv;
     private final boolean fatigue;
-    private final int fatigueAmplifierBase;
-    private final int fatigueAmplifierLv;
-    private final int fatigueDuration;
+    private final int fatigueBase;
+    private final int fatigueLv;
+    private final EquipmentSlotGroup slot;
 
     @Override
-    public long getInterval() {
-        return 20;
+    public void onApply(ItemStack i) {
+        if(i.getType() == Material.ENCHANTED_BOOK) return;
+
+        int level = CustomEnchantManager.getInstance().getEnchantStrength(i, this.type);
+        double slowEffect = slowBase + ((level - 1) * slowLv);
+        ItemUtils.itemAddUniqueAttribute(i, CURSE_HEAVY_UUID_MOVE_SPEED, "es_curse_heavy_move_speed", Attribute.MOVEMENT_SPEED, -slowEffect, AttributeModifier.Operation.ADD_SCALAR, slot);
+        if(fatigue)  {
+            double fatigueEffect = fatigueBase + ((level - 1) * fatigueLv);
+            ItemUtils.itemAddUniqueAttribute(i, CURSE_HEAVY_UUID_MINING_SPEED, "es_curse_heavy_mining_speed", Attribute.BLOCK_BREAK_SPEED, -fatigueEffect, AttributeModifier.Operation.ADD_SCALAR, slot);
+        }
     }
 
-    @Override
-    public void execute(Entity e, int level) {
-        if (!(e instanceof LivingEntity)) return;
-        if (shouldEnchantmentCancel(level, (LivingEntity) e, e.getLocation())) {
-            EntityUtils.removeUniqueAttribute((LivingEntity) e, "es_curse_heavy", Attribute.MOVEMENT_SPEED);
-            return;
-        }
-
-        double slow = slowBase + ((level - 1) * slowLv);
-        LivingEntity entity = (LivingEntity) e;
-
-        if (fatigue){
-            int fatigueAmplifier = fatigueAmplifierBase + ((level - 1) * fatigueAmplifierLv);
-            EntityUtils.applyPotionEffectIfStronger(entity,
-                    new PotionEffect(PotionEffectMappings.MINING_FATIGUE.getPotionEffectType(), fatigueDuration, fatigueAmplifier, true, false, false)
-            );
-        }
-
-        EntityUtils.addUniqueAttribute((LivingEntity) e, CURSE_HEAVY_UUID, "es_curse_heavy", Attribute.MOVEMENT_SPEED, -slow, AttributeModifier.Operation.ADD_SCALAR);
-    }
-
-    public static final UUID CURSE_HEAVY_UUID = UUID.fromString("03df8c9c-0071-44d7-8b02-3db88f060c64");
+    public static final UUID CURSE_HEAVY_UUID_MOVE_SPEED = UUID.fromString("03df8c9c-0071-44d7-8b02-3db88f060c64");
+    public static final UUID CURSE_HEAVY_UUID_MINING_SPEED = UUID.fromString("e5d22b0d-6993-4029-9328-74a223bfeb11");
 
     @Override
     public void cleanAttribute(LivingEntity e) {
-        EntityUtils.removeUniqueAttribute(e, "es_curse_heavy", Attribute.MOVEMENT_SPEED);
+        EntityUtils.entityRemoveUniqueAttribute(e, "es_curse_heavy_move_speed", Attribute.MOVEMENT_SPEED);
+        if(fatigue) {
+            EntityUtils.entityRemoveUniqueAttribute(e, "es_curse_heavy_mining_speed", Attribute.BLOCK_BREAK_SPEED);
+        }
+    }
+
+    public void onRemove(ItemStack i) {
+        ItemUtils.itemRemoveUniqueAttribute(i, "es_curse_heavy_move_speed", Attribute.MOVEMENT_SPEED);
+    if(fatigue)  {
+            ItemUtils.itemRemoveUniqueAttribute(i, "es_curse_heavy_mining_speed", Attribute.BLOCK_BREAK_SPEED);
+        }
     }
 }

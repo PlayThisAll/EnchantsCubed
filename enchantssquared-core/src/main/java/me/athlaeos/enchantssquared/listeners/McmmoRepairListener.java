@@ -2,6 +2,7 @@ package me.athlaeos.enchantssquared.listeners;
 
 import me.athlaeos.enchantssquared.config.ConfigManager;
 import me.athlaeos.enchantssquared.enchantments.CustomEnchant;
+import me.athlaeos.enchantssquared.enchantments.on_application.TriggerOnApplicationEnchantment;
 import me.athlaeos.enchantssquared.managers.CustomEnchantManager;
 import me.athlaeos.enchantssquared.utility.ChatUtils;
 
@@ -12,8 +13,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.Material;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import com.gmail.nossr50.datatypes.player.McMMOPlayer;
 import com.gmail.nossr50.datatypes.skills.PrimarySkillType;
@@ -45,7 +44,6 @@ public class McmmoRepairListener implements Listener {
         McMMOPlayer mcmmoplayer = UserManager.getPlayer(player.getName());
         RepairManager repair = new RepairManager(mcmmoplayer);
         boolean downgraded = false;
-        int arcaneFailureCount = 0;
 
         for (Entry<CustomEnchant, Integer> customEnchant : customEnchants.entrySet()) {
 
@@ -65,8 +63,10 @@ public class McmmoRepairListener implements Listener {
                 } else {
                     CustomEnchantManager.getInstance().addEnchant(repairItem, enchantment, enchantLevel);
                 }
+                if(customEnchant instanceof TriggerOnApplicationEnchantment en) en.onApply(repairItem);
             } else {
                 downgraded = true;
+                if(customEnchant instanceof TriggerOnApplicationEnchantment en) en.onRemove(repairItem);
             }
         }
         

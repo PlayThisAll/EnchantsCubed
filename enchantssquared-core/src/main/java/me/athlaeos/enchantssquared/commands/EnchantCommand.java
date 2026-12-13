@@ -2,6 +2,7 @@ package me.athlaeos.enchantssquared.commands;
 
 import me.athlaeos.enchantssquared.config.ConfigManager;
 import me.athlaeos.enchantssquared.enchantments.CustomEnchant;
+import me.athlaeos.enchantssquared.enchantments.on_application.TriggerOnApplicationEnchantment;
 import me.athlaeos.enchantssquared.managers.CustomEnchantManager;
 import me.athlaeos.enchantssquared.utility.ChatUtils;
 import me.athlaeos.enchantssquared.utility.EntityUtils;
@@ -68,6 +69,7 @@ public class EnchantCommand implements Command {
 				}
 				CustomEnchantManager.getInstance().removeEnchant(inHandItem, en.getType());
 				if (chosenLevel > 0) CustomEnchantManager.getInstance().addEnchant(inHandItem, en.getType(), chosenLevel);
+				if (en instanceof TriggerOnApplicationEnchantment enchant) enchant.onApply(inHandItem);
 				success = true;
 			}
 			p.updateInventory();
@@ -83,14 +85,14 @@ public class EnchantCommand implements Command {
 
 	@Override
 	public String getFailureMessage() {
-		return "&c/es enchant [enchantment] <level>";
+		return "&c/ec enchant [enchantment] <level>";
 	}
 
 	@Override
 	public String[] getHelpEntry() {
 		return new String[]{
 				ChatUtils.chat("&8&m                                             "),
-				ChatUtils.chat("&d/es enchant [enchantment] <level>"),
+				ChatUtils.chat("&d/ec enchant [enchantment] <level>"),
 				ChatUtils.chat("&7" + enchant_description),
 				ChatUtils.chat("&7> &des.enchant")
 		};

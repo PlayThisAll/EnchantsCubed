@@ -9,7 +9,7 @@ description: Enchants Cubed is a plugin adding in many new enchantments.\nThis i
 
 commands:
   enchantssquared:
-    description: base command for Enchants Squared command
+    description: base command for Enchants Cubed command
     aliases: [ec]
 
 permissions:
